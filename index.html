@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Physio Kinetics 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0E1428;
+      --bg-panel: #171F3D;
+      --bg-panel-2: #1E294D;
+      --line: #2B3763;
+      --accent: #FF5A36;
+      /* kinetic pulse orange */
+      --accent-dim: #B84326;
+      --accent-2: #48E0C2;
+      /* motion-trail cyan */
+      --text: #EFF1F8;
+      --text-muted: #909AC4;
+      --radius: 14px;
+      --display: 'Anton', 'Arial Narrow', sans-serif;
+      --body: 'Work Sans', -apple-system, sans-serif;
+      --mono: 'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(ellipse at top, #141C3A 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    #app {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: clamp(20px, 5vw, 48px) clamp(16px, 5vw, 32px) 60px;
+      position: relative;
+    }
+
+    /* ---------- pulse line (signature motif) ---------- */
+    .pulse-track {
+      width: 100%;
+      overflow: hidden;
+      height: 34px;
+      margin: 18px 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+
+    .pulse-track svg {
+      display: block;
+      height: 34px;
+      width: 200%;
+      animation: pulseScroll 7s linear infinite;
+    }
+
+    @keyframes pulseScroll {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* ---------- header ---------- */
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      text-align: center;
+    }
+
+    .hero-title {
+      font-family: var(--display);
+      font-weight: 400;
+      text-transform: uppercase;
+      text-align: center;
+      font-size: clamp(38px, 10vw, 76px);
+      line-height: 0.95;
+      letter-spacing: 0.01em;
+      margin-top: 10px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #C8CEEE 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: clamp(14px, 2.6vw, 17px);
+      max-width: 460px;
+      margin: 6px auto 0;
+      line-height: 1.5;
+    }
+
+    /* ---------- view management ---------- */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: viewIn 0.38s ease both;
+    }
+
+    @keyframes viewIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view.active {
+        animation: none;
+      }
+
+      .pulse-track svg {
+        animation: none;
+      }
+    }
+
+    /* ---------- home: two wings ---------- */
+    .wings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    @media (max-width: 560px) {
+      .wings {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wing {
+      position: relative;
+      background: linear-gradient(155deg, var(--bg-panel-2), var(--bg-panel));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 20px;
+      min-height: 168px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .wing:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-2);
+    }
+
+    .wing:active {
+      transform: translateY(0);
+    }
+
+    .wing-label {
+      font-family: var(--display);
+      font-size: 26px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .wing-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    .wing-arrow {
+      align-self: flex-end;
+      font-size: 22px;
+      color: var(--accent);
+      margin-top: 14px;
+    }
+
+    .wing.disabled-look .wing-meta {
+      color: var(--text-muted);
+    }
+
+    .quote-block {
+      margin-top: 40px;
+      padding-top: 22px;
+      border-top: 1px dashed var(--line);
+      text-align: center;
+      font-family: var(--display);
+      text-transform: uppercase;
+      font-size: clamp(16px, 3.4vw, 22px);
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    .quote-block span {
+      color: var(--accent);
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 18px;
+    }
+
+    /* ---------- sub-header / back nav ---------- */
+    .subnav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      padding: 8px 12px 8px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent-2);
+      background: rgba(72, 224, 194, 0.06);
+    }
+
+    .section-title {
+      font-family: var(--display);
+      text-transform: uppercase;
+      font-size: clamp(26px, 6vw, 40px);
+      letter-spacing: 0.01em;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    /* ---------- events grid ---------- */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 560px) {
+      .events-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .event-card {
+      text-align: left;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .event-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--bg-panel-2);
+    }
+
+    .event-icon {
+      width: 40px;
+      height: 40px;
+      color: var(--accent-2);
+      flex-shrink: 0;
+    }
+
+    .event-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .event-name {
+      font-family: var(--display);
+      text-transform: uppercase;
+      font-size: 19px;
+      letter-spacing: 0.01em;
+      line-height: 1.05;
+    }
+
+    .event-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .event-stats span {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+
+    .event-fee {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: -2px;
+    }
+
+    /* ---------- detail view ---------- */
+    .detail-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 6px;
+    }
+
+    .detail-icon {
+      width: 52px;
+      height: 52px;
+      color: var(--accent);
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .detail-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .detail-name {
+      font-family: var(--display);
+      text-transform: uppercase;
+      font-size: clamp(28px, 7vw, 42px);
+      line-height: 1;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0 26px;
+    }
+
+    .stat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 120px;
+    }
+
+    .stat-pill .k {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .stat-pill .v {
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .stat-pill.fee .v {
+      color: var(--accent);
+    }
+
+    .block-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin: 26px 0 12px;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .rules-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .rules-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 13px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--bg-panel-2);
+      border: 1px solid var(--line);
+    }
+
+    /* ---------- sports placeholder ---------- */
+    .placeholder {
+      background: var(--bg-panel);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .placeholder-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 16px;
+      color: var(--accent-2);
+    }
+
+    .placeholder h3 {
+      font-family: var(--display);
+      text-transform: uppercase;
+      font-size: 24px;
+      letter-spacing: 0.01em;
+    }
+
+    .placeholder p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 8px;
+      max-width: 360px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="app">
+
+    <!-- HOME -->
+    <section class="view active" id="view-home">
+      <p class="eyebrow">GSL Physiotherapy Institution presents</p>
+      <h1 class="hero-title">Physio<br>Kinetics 2026</h1>
+      <div class="pulse-track" aria-hidden="true">
+        <svg viewBox="0 0 800 34" preserveAspectRatio="none">
+          <path
+            d="M0,17 L60,17 L75,4 L90,30 L105,17 L180,17 L195,6 L208,28 L220,17 L400,17 L460,17 L475,4 L490,30 L505,17 L580,17 L595,6 L608,28 L620,17 L800,17 L860,17 L875,4 L890,30 L905,17 L980,17 L995,6 L1008,28 L1020,17 L1200,17 L1260,17 L1275,4 L1290,30 L1305,17 L1380,17 L1395,6 L1408,28 L1420,17 L1600,17"
+            fill="none" stroke="url(#g)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#FF5A36" />
+              <stop offset="0.5" stop-color="#48E0C2" />
+              <stop offset="1" stop-color="#FF5A36" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <p class="tagline">Bring your talent. Own the stage. Make your college unforgettable!</p>
+
+      <div class="wings">
+        <button class="wing" onclick="showView('culturals')">
+          <div>
+            <div class="wing-label">Culturals</div>
+            <div class="wing-meta">08 events · guidelines inside</div>
+          </div>
+          <div class="wing-arrow">→</div>
+        </button>
+        <button class="wing disabled-look" onclick="showView('sports')">
+          <div>
+            <div class="wing-label">Sports</div>
+            <div class="wing-meta">Coming soon</div>
+          </div>
+          <div class="wing-arrow">→</div>
+        </button>
+      </div>
+
+      <p class="quote-block">Bring your talent. <span>Own the stage.</span></p>
+      <p class="footer-note">Physio Kinetics 2026 · GSL Physiotherapy Institution</p>
+    </section>
+
+    <!-- CULTURALS GRID -->
+    <section class="view" id="view-culturals">
+      <div class="subnav">
+        <button class="back-btn" onclick="showView('home')">← Main brochure</button>
+      </div>
+      <h2 class="section-title">Culturals</h2>
+      <p class="section-sub">Tap an event to open its full guidelines.</p>
+      <div class="events-grid" id="events-grid"></div>
+    </section>
+
+    <!-- EVENT DETAIL -->
+    <section class="view" id="view-detail">
+      <div class="subnav">
+        <button class="back-btn" onclick="showView('culturals')">← All events</button>
+      </div>
+      <div id="detail-content"></div>
+    </section>
+
+    <!-- SPORTS -->
+    <section class="view" id="view-sports">
+      <div class="subnav">
+        <button class="back-btn" onclick="showView('home')">← Main brochure</button>
+      </div>
+      <h2 class="section-title">Sports</h2>
+      <div class="placeholder">
+        <div class="placeholder-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.5 9h17M3.5 15h17M12 3c2.5 2.5 2.5 15.5 0 18M12 3c-2.5 2.5-2.5 15.5 0 18" />
+          </svg>
+        </div>
+        <h3>Guidelines dropping soon</h3>
+        <p>The sports lineup for Physio Kinetics 2026 is being finalized. Rules and event details will appear here once
+          ready.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ---------- icon library (line-art, tied to each event) ----------
+    const icons = {
+      classical: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="4.2" r="1.8"/>
+      <path d="M12 6.5v7"/>
+      <path d="M12 8.5 6.5 5"/>
+      <path d="M12 8.5 17.5 5"/>
+      <path d="M12 13.5 8 20.5"/>
+      <path d="M12 13.5 16 20.5"/>
+      <path d="M6.5 15 Q12 19.5 17.5 15"/>
+    </svg>`,
+      western: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="2.6"/>
+      <path d="M12 3v4.2M12 16.8V21M3 12h4.2M16.8 12H21"/>
+      <path d="M5.6 5.6 8.3 8.3M18.4 5.6 15.7 8.3M5.6 18.4 8.3 15.7M18.4 18.4 15.7 15.7"/>
+    </svg>`,
+      singing: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9.3" y="2.5" width="5.4" height="10" rx="2.7"/>
+      <path d="M6 11a6 6 0 0 0 12 0"/>
+      <path d="M12 17v4M9 21h6"/>
+    </svg>`,
+      skit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="11" r="8.2"/>
+      <path d="M9 9.5v.01M15 9.5v.01"/>
+      <path d="M8.5 14.5c1 -1.6 6 -1.6 7 0"/>
+    </svg>`,
+      fashion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 4v6.5L5.5 17c-.6 1.1.2 2.5 1.5 2.5h10c1.3 0 2.1-1.4 1.5-2.5L15 10.5V4"/>
+      <path d="M9 4h6"/>
+    </svg>`,
+      film: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 9.5h17V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/>
+      <path d="M3.5 9.5 5 5h13.5L20.5 9.5"/>
+      <path d="M8 5 6.6 9.5M13 5l-1.4 4.5"/>
+    </svg>`,
+      reels: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="2.5" width="12" height="19" rx="2.5"/>
+      <path d="M10.5 9.5 15 12l-4.5 2.5z" fill="currentColor" stroke="none"/>
+    </svg>`,
+      paint: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 3 8.5 11.5a2.2 2.2 0 0 0 0 3.1l0.9 0.9a2.2 2.2 0 0 0 3.1 0L21 7"/>
+      <path d="M8.7 14.2 5 17.9c-.9.9-.9 2.4 0 3.1.9.7 2.2.6 3.1-.3l3.4-3.4"/>
+    </svg>`,
+      sports: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg>`
+    };
+
+    // ---------- event data (from the brochure) ----------
+    const events = [
+      {
+        id: 'classical-dance',
+        name: 'Classical Dance',
+        icon: 'classical',
+        team: '6–8 members',
+        duration: '4–5 minutes',
+        fee: '₹200 / head',
+        rules: [
+          'Teams must submit their performance track before the event.',
+          'Track must be submitted before the day of inauguration — failure to submit means disqualification.',
+          'Exceeding the maximum time may lead to mark deduction or disqualification, at the judges\u2019 discretion.',
+          'Props are allowed but must be safe and manageable within the performance area.'
+        ],
+        judging: ['Technique', 'Synchronization', 'Expressions', 'Choreography', 'Costume', 'Overall presentation']
+      },
+      {
+        id: 'western-dance',
+        name: 'Western Dance',
+        icon: 'western',
+        team: '8–10 members',
+        duration: '6–8 minutes',
+        fee: '₹200 / head',
+        rules: [
+          'Any Western dance style is permitted.',
+          'Music must be submitted beforehand in the prescribed format.',
+          'Track must be submitted before the day of inauguration — failure to submit means disqualification.',
+          'Props are allowed.'
+        ],
+        judging: ['Choreography', 'Synchronization', 'Energy', 'Creativity', 'Musicality', 'Stage presence', 'Props']
+      },
+      {
+        id: 'singing',
+        name: 'Singing',
+        icon: 'singing',
+        team: '4–6 members',
+        duration: '4–5 minutes',
+        fee: '₹200 / head',
+        rules: [
+          'Group singing only — solo parts within a group performance are allowed.',
+          'Karaoke or backing tracks are permitted if specified by the organizers.',
+          'Tracks must be submitted before the event.',
+          'Teams must arrange their own instruments, if needed.',
+          'Offensive or inappropriate lyrics are not permitted.'
+        ],
+        judging: ['Vocal quality', 'Pitch', 'Rhythm', 'Harmony', 'Expression', 'Overall presentation']
+      },
+      {
+        id: 'skit',
+        name: 'Skit',
+        icon: 'skit',
+        team: 'No limit',
+        duration: '10–15 minutes',
+        fee: '₹100 / head',
+        rules: [
+          'Theme may be social, humorous, dramatic, or message-oriented.',
+          'Teams must bring their own props and costumes.',
+          'Minimal stage setup is recommended.',
+          'No dangerous props or materials are permitted.',
+          'Offensive content targeting religion, caste, gender, disability, or any community should be avoided.',
+          'Teams exceeding the time limit may receive a score deduction.'
+        ],
+        judging: ['Storyline', 'Acting', 'Dialogue delivery', 'Creativity', 'Social/message value', 'Team coordination']
+      },
+      {
+        id: 'fashion-walk',
+        name: 'Fashion Walk',
+        icon: 'fashion',
+        team: '15–20 members',
+        duration: '8–10 minutes',
+        fee: '₹200 / head',
+        rules: [
+          'The walk should have a clear theme or concept.',
+          'Participants must arrange their own costumes and accessories.',
+          'Costumes must be decent and appropriate.',
+          'No dangerous props or materials.',
+          'Music must be submitted beforehand.',
+          'Teams will be judged on both individual presentation and overall team coordination.'
+        ],
+        judging: ['Confidence', 'Ramp walk', 'Styling', 'Theme', 'Coordination', 'Creativity', 'Stage presence']
+      },
+      {
+        id: 'short-film',
+        name: 'Short Film',
+        icon: 'film',
+        team: 'No limit',
+        duration: '10–15 minutes',
+        fee: '₹1000 / team',
+        rules: [
+          'The film must be original and created by the participating team.',
+          'Films may be in any language — subtitles are recommended for regional-language films.',
+          'Content must be suitable for a college audience.',
+          'Copyrighted footage or music should not be used without permission.',
+          'The final film must be submitted in the specified video format and by the deadline.',
+          'Films exceeding the maximum duration may be disqualified or penalized.'
+        ],
+        judging: ['Story', 'Direction', 'Acting', 'Cinematography', 'Editing', 'Creativity', 'Overall impact']
+      },
+      {
+        id: 'reels-contest',
+        name: 'Reels Contest',
+        icon: 'reels',
+        team: 'No limit',
+        duration: '40–60 seconds',
+        fee: '₹500 / reel',
+        rules: [
+          'The reel must be originally created by the participating team.',
+          'Content can be comedy, dance, storytelling, a trending concept, or any other entertaining college-themed idea.',
+          'No offensive, discriminatory, dangerous, or inappropriate content.',
+          'Reels must be submitted in the specified format before the deadline.',
+          'Submitted reels will be posted on the college IG page — promotion is the team\u2019s own responsibility, and the college page is not responsible for any promotion.',
+          'Trending audio may be used, subject to copyright and event guidelines.',
+          'Only one final reel per registered team.',
+          'Cyber cheating is not allowed — teams found doing so will be immediately disqualified.'
+        ],
+        judging: ['Views', 'Likes', 'Creativity', 'Concept', 'Entertainment value', 'Execution', 'Team participation', 'Engagement / impact']
+      },
+      {
+        id: 'body-painting',
+        name: 'Body Painting',
+        icon: 'paint',
+        team: 'Max 2 members (5 teams/college)',
+        duration: '1.5 hours',
+        fee: '₹100 / person',
+        theme: 'Anatomy body painting',
+        rules: [
+          'One participant may act as the model and the other as the artist, or both may collaborate.',
+          'Theme: Anatomy body painting.',
+          'Only skin-safe, non-toxic, washable body paints are permitted.',
+          'Participants must bring their own painting materials.',
+          'Painting on sensitive or private areas is strictly prohibited.',
+          'No sharp tools, harmful chemicals, or permanent paints.',
+          'Participants must clean their workspace after completion.'
+        ],
+        judging: ['Creativity', 'Concept', 'Detailing', 'Colour combination', 'Technique', 'Theme interpretation', 'Overall finish']
+      }
+    ];
+
+    // ---------- render events grid ----------
+    const grid = document.getElementById('events-grid');
+    events.forEach(ev => {
+      const card = document.createElement('button');
+      card.className = 'event-card';
+      card.onclick = () => openEvent(ev.id);
+      card.innerHTML = `
+      <div class="event-icon">${icons[ev.icon]}</div>
+      <div class="event-name">${ev.name}</div>
+      <div class="event-stats">
+        <span>${ev.team}</span>
+        <span>${ev.duration}</span>
+      </div>
+      <div class="event-fee">${ev.fee}</div>
+    `;
+      grid.appendChild(card);
+    });
+
+    // ---------- view switching ----------
+    function showView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openEvent(id) {
+      const ev = events.find(e => e.id === id);
+      if (!ev) return;
+      const detail = document.getElementById('detail-content');
+      detail.innerHTML = `
+      <div class="detail-head">
+        <div class="detail-icon">${icons[ev.icon]}</div>
+        <div class="detail-name">${ev.name}</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-pill"><span class="k">Team size</span><span class="v">${ev.team}</span></div>
+        <div class="stat-pill"><span class="k">Duration</span><span class="v">${ev.duration}</span></div>
+        <div class="stat-pill fee"><span class="k">To participate</span><span class="v">${ev.fee}</span></div>
+      </div>
+      <div class="block-label">Guidelines</div>
+      <ul class="rules-list">
+        ${ev.rules.map(r => `<li>${r}</li>`).join('')}
+      </ul>
+      <div class="block-label">Judging criteria</div>
+      <div class="chip-row">
+        ${ev.judging.map(j => `<span class="chip">${j}</span>`).join('')}
+      </div>
+    `;
+      showView('detail');
+    }
+
+    // Escape key returns to the previous grid from detail view
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('view-detail').classList.contains('active')) {
+        showView('culturals');
+      }
+    });
+  </script>
+
+</body>
+
+</html>
